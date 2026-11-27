@@ -6,11 +6,18 @@ import os
 
 ENTRY = "I set a cron job to remind me of your deadline. It runs every February 30th. It has never fired."
 
-# The bounty allows one line of 1 to 200 characters.
-assert "\n" not in ENTRY and 1 <= len(ENTRY) <= 200
+MAX_CHARS = 200
+
+
+def _check_entry(text):
+    # The bounty allows one line of 1 to 200 characters. A runtime
+    # check, not an assert, so it holds even under python -O.
+    if "\n" in text or not 1 <= len(text) <= MAX_CHARS:
+        raise ValueError("entry must be one line of 1 to 200 characters")
 
 
 def main():
+    _check_entry(ENTRY)
     os.umask(0o022)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
